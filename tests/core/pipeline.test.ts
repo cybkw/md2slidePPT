@@ -276,4 +276,12 @@ subtitle: 相同副标题
     const matches = deck.slides[0].bodyHtml.match(/相同副标题/g) ?? [];
     expect(matches).toHaveLength(1);
   });
+
+  it('embeds mobile portrait flow reading mode toggle and screen-only CSS without affecting print rules', async () => {
+    const { html } = await buildHtml('# 移动端测试\n\n## 正文\n\n- 条目一');
+    expect(html).toContain('id="md2slide-mobile-mode"');
+    expect(html).toContain('md2slide-mobile-flow');
+    expect(html).toContain('@media screen and (max-width: 640px)');
+    expect(html).toContain('body > :not(.md2slide-viewport)');
+  });
 });

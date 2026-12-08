@@ -113,6 +113,7 @@ ${slidesMarkup}
   <span id="md2slide-counter">01 / ${String(deck.slides.length).padStart(2, '0')}</span>
   <button id="md2slide-next" type="button" title="下一页 (→ / Space)">→</button>
   <button id="md2slide-notes-toggle" type="button" title="演讲者备注 (N)">备注</button>
+  <button id="md2slide-mobile-mode" type="button" title="切换手机阅读模式 / 原画幅">原画幅</button>
   <button id="md2slide-fullscreen" type="button" title="全屏演示 (F)">全屏</button>
 </nav>
 

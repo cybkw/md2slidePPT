@@ -6,7 +6,7 @@
 
 - 普通 Markdown 零改造自动分页（`#` / `##`，兼容 `---` 手动分页）与语义版式推断
 - 四内置主题包：`editorial-light`（极简杂志风）、`handdrawn-paper`（手绘技术笔记风）、`handdrawn-eink`（仿墨水屏手绘风）与 `aurora-dark`（深空极光风）
-- 单文件离线 HTML 交付：静态代码高亮（Shiki）、离线公式（KaTeX）、按需内联 Mermaid（支持 `handDrawn` 手绘模式）、本地图片 Base64 内联、极简原生播放器（~3.8 KB）与自动化三关验收脚本（`scripts/check-slides.mjs`）
+- 单文件离线 HTML 与静默矢量 PDF 双交付：静态代码高亮（Shiki）、离线公式（KaTeX）、按需内联 Mermaid（支持 `handDrawn` 手绘模式）、本地图片 Base64 内联、极简原生播放器（~5.2 KB，内置轻量级手机竖屏流式阅读模式）、零依赖 CDP 静默 PDF 导出（`src/cli/pdf.ts`）与自动化三关验收脚本（`scripts/check-slides.mjs`）
 
 ## 核心目录结构
 
@@ -45,6 +45,7 @@ md2slide/
   - 主题 CSS 放在 `*.css.ts` 模块中导出，避免 `tsup`、`tsx` 与 `vitest` 之间因 `.css` 加载器差异导致路径或导入失败。
   - `.slide-math-block` 必须同时设置 `overflow-x: auto; overflow-y: hidden;` 并压缩 `.katex-display` 上下边距，避免块级公式右侧出现多余垂直滚动条。
   - 使用 `mix-blend-mode: multiply` 将手绘插图融入纸底时，禁止在同一 `<img>` 元素上叠加 CSS `filter`（会破坏混合上下文露出底色矩形边）。
+  - Mermaid v11 会在 `document.body` 末尾追加 `.mermaidTooltip` 节点；`src/player/runtime.css` 的 `@media print` 必须通过 `body > :not(.md2slide-viewport) { display: none !important; }` 隐藏非舞台直系节点，否则导出 PDF 会多出 1 页空白尾页。
 
 ## 项目红线
 

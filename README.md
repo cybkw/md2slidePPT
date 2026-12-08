@@ -6,7 +6,7 @@
 
 - **普通 Markdown 零改造出片**：沿用 `#`（封面/章节）与 `##`（正文页）自然分页，兼容 `---` 手动分页；布局与演讲者备注使用标准 HTML 注释，完全不破坏原文在 Obsidian / Typora / GitHub 中的可读性。
 - **4 套内置风格一键切换**：同一份 `.md` 零改字切换极简杂志风、手绘技术笔记风、仿墨水屏手绘风、深空极光风，并支持 `16:9` / `4:3` / `3:4` 竖屏画幅。
-- **单文件离线交付**：样式、Shiki 静态代码高亮、KaTeX 离线公式（内联 `.woff2`）、按需内联 Mermaid（支持手绘模式）、本地相对路径图片 Base64 与 **3.76 KB 极简原生播放器**全部打包进单个 `.html`，断网双击即播。
+- **单文件离线 HTML ＋ 静默高清 PDF 双交付**：样式、Shiki 静态代码高亮、KaTeX 离线公式（内联 `.woff2`）、按需内联 Mermaid（支持手绘模式）、本地相对路径图片 Base64 与 **~5.2 KB 极简原生播放器**（含轻量级手机竖屏流式阅读模式）全部打包进单个 `.html`，断网双击即播；支持 `--pdf` / `-o out.pdf` / `md2slide pdf` 零新增依赖静默导出精确画布矢量 PDF。
 - **零依赖自动化三关验收**：自带 `md2slide-check`（`scripts/check-slides.mjs`），基于本机 Edge/Chrome CDP 自动校验零溢屏、不撞底栏、零裂图、正文计算字号 `>= 18px` 并支持批量截屏。
 - **开箱即用的 Agent Skill**：仓库内置标准 `skills/md2slide/` 技能包，兼容 Claude Code、Codex、Antigravity、Cursor、WorkBuddy 等主流 AI 编程与写作助手。
 
@@ -83,10 +83,15 @@ md2slide ./deck.md -o ./out/eink.html --theme handdrawn-eink
 md2slide ./deck.md -o ./out/aurora.html --theme aurora-dark
 md2slide ./deck.md -o ./out/portrait.html --ratio 3:4
 
-# 3. 列出全部内置主题
+# 3. 静默导出高清矢量 PDF（零新增 npm 依赖，自动复用本机 Edge/Chrome）
+md2slide ./deck.md -o ./out/aurora.html --theme aurora-dark --pdf       # 同时输出 .html 与 .pdf
+md2slide ./deck.md -o ./out/eink-portrait.pdf --theme handdrawn-eink --ratio 3:4  # 直接输出 .pdf
+md2slide pdf ./out/aurora.html -o ./out/aurora.pdf                      # 从已有 HTML 转 PDF
+
+# 4. 列出全部内置主题
 md2slide themes
 
-# 4. 运行三关自动化验收（溢屏 / 底栏碰撞 / 裂图 / >=18px 字号底线 + 截屏）
+# 5. 运行三关自动化验收（溢屏 / 底栏碰撞 / 裂图 / >=18px 字号底线 + 截屏）
 md2slide-check ./out/aurora.html --screenshots ./.tmp/check/aurora
 ```
 
@@ -143,14 +148,15 @@ ratio: 16:9
 
 直接用任意现代浏览器双击生成的 `.html` 文件：
 
-- `←` / `→` / `Space` / `PageUp` / `PageDown`：上下翻页（移动端支持左右滑动）
+- `←` / `→` / `Space` / `PageUp` / `PageDown`：上下翻页（横屏/原画幅移动端支持左右滑动）
 - `Home` / `End`：跳转首页 / 末页
 - `F`：进入或退出全屏演示
 - `N`：展开或收起当前页演讲者备注抽屉
+- **手机竖屏自动流式阅读**：在窄屏竖屏手机（`<= 640px`）打开 HTML 时自动切换为上下滑动的单列卡片流（双栏/步骤自动堆叠、表格/代码/流程图支持局部横向滑动），底部悬浮条可一键切回「原画幅」或查看当前页备注；横屏、桌面放映与 PDF 导出保持 100% 原画幅不变。
 
 ## 演进路线与相关文档
 
-当前版本为 **v0.1（CLI + 4 套主题 + 三关验收 + 开放 Skill 包）**，后续规划见进度台账（v0.2 静默高清 PDF 导出、v0.3 桌面可视化工作台）：
+当前版本为 **v0.2（CLI + 4 套主题 + 三关验收 + 静默高清 PDF 导出 + 开放 Skill 包）**，后续规划见进度台账（v0.3 桌面可视化工作台）：
 
 - [Skill 技能包完整使用教程](docs/skill-guide.md)
 - [日常改字与换风格工作流](workflows/deck-iteration.md)

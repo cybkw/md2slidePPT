@@ -36,14 +36,24 @@ declare global {
   const btnPrev = document.getElementById('md2slide-prev');
   const btnNext = document.getElementById('md2slide-next');
   const btnNotes = document.getElementById('md2slide-notes-toggle');
+  const btnMobileMode = document.getElementById('md2slide-mobile-mode');
   const btnFullscreen = document.getElementById('md2slide-fullscreen');
   const hud = document.getElementById('md2slide-hud');
 
   if (!slides.length || !stage) return;
 
+  const mobilePortraitMq = window.matchMedia?.('(max-width: 640px) and (orientation: portrait)');
   let current = 0;
   let notesOpen = false;
+  let userViewOverride: 'flow' | 'slide' | null = null;
   let hudTimer: number | undefined;
+  let flowObserver: IntersectionObserver | null = null;
+
+  function isMobileFlowActive(): boolean {
+    if (userViewOverride === 'flow') return true;
+    if (userViewOverride === 'slide') return false;
+    return Boolean(mobilePortraitMq?.matches);
+  }
 
   function parseHashIndex(): number {
     const raw = window.location.hash.replace(/^#\/?/, '');
@@ -55,12 +65,94 @@ declare global {
   }
 
   function updateScale() {
+    if (isMobileFlowActive()) {
+      stage!.style.transform = '';
+      return;
+    }
     const padX = 24;
     const padY = 24;
     const availW = Math.max(320, window.innerWidth - padX * 2);
     const availH = Math.max(240, window.innerHeight - padY * 2);
     const scale = Math.min(availW / cfg.canvasWidth, availH / cfg.canvasHeight);
     stage!.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+  }
+
+  function updateIndicators(syncHash = true) {
+    if (progressBar) {
+      const pct = slides.length > 1 ? ((current + 1) / slides.length) * 100 : 100;
+      progressBar.style.width = `${pct.toFixed(2)}%`;
+    }
+
+    if (counterEl) {
+      const curStr = String(current + 1).padStart(2, '0');
+      const totStr = String(slides.length).padStart(2, '0');
+      counterEl.textContent = `${curStr} / ${totStr}`;
+    }
+
+    if (btnPrev) (btnPrev as HTMLButtonElement).disabled = current === 0;
+    if (btnNext) (btnNext as HTMLButtonElement).disabled = current === slides.length - 1;
+
+    if (syncHash) {
+      const targetHash = `#${current + 1}`;
+      if (window.location.hash !== targetHash) {
+        history.replaceState(null, '', targetHash);
+      }
+    }
+
+    renderNotes();
+  }
+
+  function setupFlowObserver() {
+    flowObserver?.disconnect();
+    flowObserver = null;
+    if (!isMobileFlowActive() || typeof IntersectionObserver === 'undefined') return;
+
+    flowObserver = new IntersectionObserver(
+      (entries) => {
+        let bestIdx = -1;
+        let bestRatio = 0;
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio > bestRatio) {
+            const idx = Number((entry.target as HTMLElement).dataset.index);
+            if (Number.isFinite(idx)) {
+              bestIdx = idx;
+              bestRatio = entry.intersectionRatio;
+            }
+          }
+        }
+        if (bestIdx >= 0 && bestIdx !== current) {
+          current = bestIdx;
+          updateIndicators(true);
+        }
+      },
+      { threshold: [0.25, 0.5, 0.75] },
+    );
+
+    slides.forEach((el) => flowObserver!.observe(el));
+  }
+
+  function syncMobileFlow(scrollToCurrent = false) {
+    const active = isMobileFlowActive();
+    document.documentElement.classList.toggle('md2slide-mobile-flow', active);
+    if (btnMobileMode) {
+      btnMobileMode.textContent = active ? '原画幅' : '阅读模式';
+      btnMobileMode.classList.toggle('is-active', active);
+    }
+
+    if (active) {
+      slides.forEach((el) => el.setAttribute('aria-hidden', 'false'));
+      stage!.style.transform = '';
+      setupFlowObserver();
+      updateIndicators(false);
+      if (scrollToCurrent) {
+        slides[current]?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+    } else {
+      flowObserver?.disconnect();
+      flowObserver = null;
+      goTo(current, false);
+      updateScale();
+    }
   }
 
   function renderNotes() {
@@ -85,34 +177,20 @@ declare global {
     const nextIdx = Math.max(0, Math.min(slides.length - 1, index));
     current = nextIdx;
 
+    if (isMobileFlowActive()) {
+      slides.forEach((el) => el.setAttribute('aria-hidden', 'false'));
+      updateIndicators(syncHash);
+      slides[current]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
     slides.forEach((el, i) => {
       const active = i === current;
       el.classList.toggle('is-active', active);
       el.setAttribute('aria-hidden', active ? 'false' : 'true');
     });
 
-    if (progressBar) {
-      const pct = slides.length > 1 ? ((current + 1) / slides.length) * 100 : 100;
-      progressBar.style.width = `${pct.toFixed(2)}%`;
-    }
-
-    if (counterEl) {
-      const curStr = String(current + 1).padStart(2, '0');
-      const totStr = String(slides.length).padStart(2, '0');
-      counterEl.textContent = `${curStr} / ${totStr}`;
-    }
-
-    if (btnPrev) (btnPrev as HTMLButtonElement).disabled = current === 0;
-    if (btnNext) (btnNext as HTMLButtonElement).disabled = current === slides.length - 1;
-
-    if (syncHash) {
-      const targetHash = `#${current + 1}`;
-      if (window.location.hash !== targetHash) {
-        history.replaceState(null, '', targetHash);
-      }
-    }
-
-    renderNotes();
+    updateIndicators(syncHash);
   }
 
   function toggleFullscreen() {
@@ -149,8 +227,10 @@ declare global {
         htmlLabels: false,
         ...(cfg.mermaidConfig ?? {}),
       });
-      // Temporarily reset stage scale to 1 and reveal hidden slides so Mermaid
+      // Temporarily disable mobile flow and reset stage scale to 1 so Mermaid
       // measures exact unscaled text bounding boxes without clipping CJK labels.
+      const hadFlow = document.documentElement.classList.contains('md2slide-mobile-flow');
+      if (hadFlow) document.documentElement.classList.remove('md2slide-mobile-flow');
       const prevTransform = stage!.style.transform;
       stage!.style.transform = 'translate(-50%, -50%) scale(1)';
       const hiddenSlides = slides.filter((s) => !s.classList.contains('is-active'));
@@ -159,7 +239,7 @@ declare global {
       Promise.resolve(window.mermaid.run({ nodes })).finally(() => {
         hiddenSlides.forEach((s) => s.classList.remove('is-measuring'));
         stage!.style.transform = prevTransform;
-        updateScale();
+        syncMobileFlow(false);
         document.documentElement.dataset.mermaidReady = 'true';
       });
     } catch {
@@ -172,6 +252,10 @@ declare global {
   btnPrev?.addEventListener('click', () => goTo(current - 1));
   btnNext?.addEventListener('click', () => goTo(current + 1));
   btnNotes?.addEventListener('click', toggleNotes);
+  btnMobileMode?.addEventListener('click', () => {
+    userViewOverride = isMobileFlowActive() ? 'slide' : 'flow';
+    syncMobileFlow(true);
+  });
   btnFullscreen?.addEventListener('click', toggleFullscreen);
 
   window.addEventListener('keydown', (e) => {
@@ -221,11 +305,20 @@ declare global {
     goTo(parseHashIndex(), false);
   });
 
-  window.addEventListener('resize', updateScale);
+  window.addEventListener('resize', () => {
+    if (!mobilePortraitMq?.matches && userViewOverride === 'flow') {
+      userViewOverride = null;
+    }
+    syncMobileFlow(false);
+  });
+  mobilePortraitMq?.addEventListener?.('change', () => {
+    userViewOverride = null;
+    syncMobileFlow(false);
+  });
   window.addEventListener('mousemove', wakeHud, { passive: true });
   document.addEventListener('fullscreenchange', updateScale);
 
-  // Touch swipe support
+  // Touch swipe support (classic slide view only; flow mode uses native scroll)
   let touchStartX = 0;
   window.addEventListener(
     'touchstart',
@@ -237,6 +330,7 @@ declare global {
   window.addEventListener(
     'touchend',
     (e) => {
+      if (isMobileFlowActive()) return;
       const endX = e.changedTouches[0]?.clientX ?? 0;
       const dx = endX - touchStartX;
       if (Math.abs(dx) > 48) {
@@ -247,8 +341,8 @@ declare global {
   );
 
   // Boot
-  updateScale();
-  goTo(parseHashIndex(), false);
+  current = parseHashIndex();
+  syncMobileFlow(false);
   initMermaid();
   wakeHud();
 })();

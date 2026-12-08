@@ -1,6 +1,6 @@
 {
   "name": "md2slide",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Convert standard Markdown into restrained editorial, handdrawn, e-ink, or aurora-dark single-file offline HTML slides.",
   "type": "module",
   "license": "MIT",

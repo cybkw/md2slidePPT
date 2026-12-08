@@ -9,7 +9,7 @@
 装上 `md2slide` Skill 后，你只需要用大白话跟 AI 对话，它就会自动遵循一套完整的工程化出片闭环：
 
 1. **整理文稿**：把你的笔记、长文或提纲压缩为结构清晰的普通 Markdown（自动按 `#`/`##` 分页，配齐目录、对比卡、步骤流、结论条与演讲者备注）。
-2. **一键编译**：调用本地 `md2slide` CLI 生成**单个可离线打开的 `.html` 演示文稿**（自动内联图片、代码高亮、公式与 Mermaid 图表）。
+2. **一键双格式编译**：调用本地 `md2slide` CLI 生成**单个可离线打开的 `.html` 演示文稿**（自动内联图片、代码高亮、公式与 Mermaid 图表），加 `--pdf` 或 `-o xxx.pdf` 还可同步静默导出与画布 1:1 精确对齐的高清矢量 PDF。
 3. **三关自动验收**：自动调用 `md2slide-check` 启动无头 Edge/Chrome 逐页测量是否溢屏、撞底栏、裂图或字号小于 `18px`，并截屏自查，有问题先自修再交付。
 4. **零改字换肤**：随时一句口令在 `editorial-light`、`handdrawn-paper`、`handdrawn-eink`、`aurora-dark` 4 套风格或 `16:9` / `4:3` / `3:4` 比例间无损切换。
 
@@ -92,9 +92,9 @@ ln -s "$(pwd)/md2slidePPT/skills/md2slide" ~/.agents/skills/md2slide
 - 输出到 ./out/tutorial.html，并跑完 md2slide-check 三关验收且看图确认无溢屏后再汇报
 ```
 
-### 2. 零改文字，一键切换其他风格或竖屏比例
+### 2. 零改文字，一键切换其他风格、竖屏比例并导出 PDF
 ```text
-用 md2slide 把刚才那份 ./tutorial-slides.md 分别再生成深空极光风（aurora-dark）和极简杂志风（editorial-light）两版，不要修改原文，再顺手出一版 3:4 竖屏卡片版。
+用 md2slide 把刚才那份 ./tutorial-slides.md 分别再生成深空极光风（aurora-dark）和极简杂志风（editorial-light）两版并同步导出高清 PDF（--pdf），不要修改原文，再顺手出一版 3:4 竖屏 PDF。
 ```
 
 ### 3. 日常局部改字与精准微调（不误伤其他页）
@@ -155,5 +155,19 @@ CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" md2sl
 md2slide-check ./out/deck.html --min-font 16
 ```
 
-**Q4：如何在任意浏览器里手动存成 PDF？**
-v0.1 的播放器已内置 `@media print` 分页样式：用 Edge / Chrome 打开导出的 `.html`，按 `Ctrl + P`（macOS `Cmd + P`），选择「另存为 PDF」、布局选「横向」、勾选「背景图形」、边距选「无」即可先应急导出；一键静默命令行导出 `--pdf` 将在 v0.2 版本补齐。
+**Q4：如何导出高清矢量 PDF？**
+v0.2 已内置零依赖静默 PDF 导出（复用本机 Edge/Chrome CDP，支持 `16:9` / `4:3` / `3:4` 精确画布尺寸、保留深色/纸张/墨水屏背景色、公式、代码高亮与 Mermaid 矢量图）：
+```bash
+# 编译 HTML 的同时导出同名 PDF
+md2slide ./deck.md --theme aurora-dark --pdf
+
+# 直接输出 PDF（不保留中间 HTML）
+md2slide ./deck.md --theme handdrawn-eink -o ./out/deck.pdf
+
+# 把已生成的 HTML 幻灯片转为 PDF
+md2slide pdf ./out/deck.html -o ./out/deck.pdf
+```
+若本机浏览器安装在自定义路径，可通过 `--browser <path>` 或环境变量 `CHROME_PATH` 指定。
+
+**Q5：发到手机上看会不会字太小？**
+不会。单文件 HTML 播放器已内置轻量级**手机竖屏流式阅读模式**：在手机竖屏（宽 `<= 640px`）打开时自动切换为单列卡片上下滑动阅读，双栏和步骤卡自动纵向堆叠，表格/代码/Mermaid 图表支持局部横向滑动；底部悬浮条可随时点「原画幅」切回传统幻灯片比例，横屏旋转、桌面放映和 PDF 导出不受任何影响。若要分享竖屏 PDF，直接加 `--ratio 3:4 --pdf` 即可。

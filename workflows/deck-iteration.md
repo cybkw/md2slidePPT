@@ -40,8 +40,13 @@ npm run check -- ./examples/out/your-deck.html --screenshots .tmp/check/your-dec
 
 # 仅换画幅比例（16:9 / 4:3 / 3:4）
 node dist/cli/index.js ./your-deck.md -o ./examples/out/your-deck-portrait.html --ratio 3:4
+
+# 同步静默导出高清矢量 PDF（支持 --pdf / -o xxx.pdf / md2slide pdf）
+node dist/cli/index.js ./your-deck.md -o ./examples/out/your-deck.html --theme handdrawn-eink --pdf
+node dist/cli/index.js ./your-deck.md -o ./examples/out/your-deck.pdf --theme aurora-dark
+node dist/cli/index.js pdf ./examples/out/your-deck.html -o ./examples/out/your-deck.pdf
 ```
-- **验收要点**：打开生成 HTML 快速翻阅改动页，核对三项——标题无孤立尾字折行、双栏/表格未触碰页脚线、图片与代码块无横向/纵向多余滚动条。
+- **验收要点**：打开生成 HTML 快速翻阅改动页，核对三项——标题无孤立尾字折行、双栏/表格未触碰页脚线、图片与代码块无横向/纵向多余滚动条；若导出 PDF，确认实际页数与幻灯片页数严格 1:1（无尾页空白）且深色/纸张底色完整保留。
 
 ---
 
@@ -70,3 +75,4 @@ node dist/cli/index.js ./your-deck.md -o ./examples/out/your-deck-portrait.html 
 - **KaTeX 块级公式多余滚动条**：`.slide-math-block` 必须同时设置 `overflow-x: auto; overflow-y: hidden;` 并压缩 `.katex-display` 上下边距。
 - **手绘插图融合失效**：在浅灰/暖纸底色上使用 `mix-blend-mode: multiply` 融合手绘插图时，**不要**在同一 `<img>` 上叠加 CSS `filter`（`filter` 会创建独立层叠上下文导致 `multiply` 失效，重新露出矩形白底边）。
 - **CSS 加载一致性**：主题样式统一使用 `*.css.ts` 导出字符串，避免 `tsup`、`tsx`、`vitest` 之间因 `.css` 加载器差异出错。
+- **PDF 导出尾页空白**：Mermaid v11 运行后会在 `document.body` 末尾注入 `<div class="mermaidTooltip">`；`src/player/runtime.css` 的 `@media print` 必须使用 `body > :not(.md2slide-viewport) { display: none !important; }` 隐藏非舞台直系节点，避免打印多出 1 页空白尾页。
