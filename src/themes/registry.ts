@@ -2,6 +2,7 @@ import type { ThemePack } from './types.js';
 import { editorialLightTheme } from './editorial-light/index.js';
 import { handdrawnPaperTheme } from './handdrawn-paper/index.js';
 import { handdrawnEinkTheme } from './handdrawn-eink/index.js';
+import { auroraDarkTheme } from './aurora-dark/index.js';
 
 export const DEFAULT_THEME_ID = 'editorial-light';
 
@@ -9,6 +10,7 @@ const THEME_MAP = new Map<string, ThemePack>([
   [editorialLightTheme.id, editorialLightTheme],
   [handdrawnPaperTheme.id, handdrawnPaperTheme],
   [handdrawnEinkTheme.id, handdrawnEinkTheme],
+  [auroraDarkTheme.id, auroraDarkTheme],
 ]);
 
 export function listThemes(): ThemePack[] {

@@ -45,13 +45,16 @@ export async function compileMarkdown(
     hasMath: false,
   };
 
+  let sectionCounter = 0;
   for (const raw of rawSlides) {
     const layout = classifySlideLayout(raw, totalSlides);
+    if (layout === 'section') sectionCounter += 1;
     const rendered = await renderSlide(raw, {
       layout,
       totalSlides,
       shikiTheme: theme.shikiTheme,
       deckMeta: meta,
+      sectionIndex: sectionCounter,
       resolveAsset: options.resolveAsset,
     });
 

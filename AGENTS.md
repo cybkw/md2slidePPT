@@ -5,8 +5,8 @@
 基于 Node.js 20+ 与 TypeScript 的单文件离线 HTML 演示文稿生成器，将普通 Markdown 自动排成克制的杂志风或手绘技术笔记风幻灯片，并预留向静默 PDF 导出与 Electron 桌面端演进的清晰分层边界。
 
 - 普通 Markdown 零改造自动分页（`#` / `##`，兼容 `---` 手动分页）与语义版式推断
-- 三内置主题包：`editorial-light`（极简杂志风）、`handdrawn-paper`（手绘技术笔记风）与 `handdrawn-eink`（仿墨水屏手绘风）
-- 单文件离线 HTML 交付：静态代码高亮（Shiki）、离线公式（KaTeX）、按需内联 Mermaid（支持 `handDrawn` 手绘模式）、本地图片 Base64 内联、极简原生播放器（~3.8 KB）
+- 四内置主题包：`editorial-light`（极简杂志风）、`handdrawn-paper`（手绘技术笔记风）、`handdrawn-eink`（仿墨水屏手绘风）与 `aurora-dark`（深空极光风）
+- 单文件离线 HTML 交付：静态代码高亮（Shiki）、离线公式（KaTeX）、按需内联 Mermaid（支持 `handDrawn` 手绘模式）、本地图片 Base64 内联、极简原生播放器（~3.8 KB）与自动化三关验收脚本（`scripts/check-slides.mjs`）
 
 ## 核心目录结构
 
@@ -14,18 +14,22 @@
 md2slide/
 ├── src/
 │   ├── core/          # 纯 TS 转换内核（parser / splitter / classifier / renderer / bundler）
-│   ├── themes/        # 可插拔 Theme Pack（editorial-light / handdrawn-paper / handdrawn-eink / registry）
+│   ├── themes/        # 可插拔 Theme Pack（editorial-light / handdrawn-paper / handdrawn-eink / aurora-dark / registry）
 │   ├── player/        # 离线单文件 HTML 内联的极简原生播放器（零前端框架）
 │   └── cli/           # CLI 命令入口与本地相对路径图片解析器
+├── scripts/           # 自动化三关验收脚本（check-slides.mjs：溢屏 / 字号底线 / 截图）
+├── skills/            # 对外开放的标准 Agent Skill 技能包（skills/md2slide/）
 ├── examples/          # 示例样稿与本地演示输出（examples/out/ 已忽略不入库）
 ├── tests/             # Vitest 单元测试
 ├── workflows/         # 项目专属 AI 工作流规则（日常改字与风格切换 SOP）
-└── docs/              # 现行产品与架构文档（按需扩展）
+└── docs/              # 现行产品与使用教程文档（skill-guide.md 等）
 ```
 
 ## 文档入口
 
 - 项目说明与使用手册：`README.md`
+- 开放 Skill 安装与使用教程：`docs/skill-guide.md`
+- 开放 Skill 入口：`skills/md2slide/SKILL.md`
 - 当前进度与验证快照：`ROADMAP.md`
 - 日常改字与换风格工作流：`workflows/deck-iteration.md`
 - 第三方视觉体系与开源署名：`NOTICE.md`
@@ -71,4 +75,5 @@ npm run typecheck
 npm run build
 npm test
 npm run demo
+npm run check -- examples/out/demo-aurora.html
 ```

@@ -30,7 +30,7 @@ cli
 cli
   .command('[input]', '将 Markdown 文件转换为单文件离线 HTML PPT')
   .option('-o, --output <file>', '输出 HTML 文件路径（默认同目录同名 .html）')
-  .option('-t, --theme <id>', '主题名称（editorial-light | handdrawn-paper | handdrawn-eink）')
+  .option('-t, --theme <id>', '主题名称（editorial-light | handdrawn-paper | handdrawn-eink | aurora-dark）')
   .option('-r, --ratio <ratio>', '画幅比例（16:9 | 4:3 | 3:4）')
   .option('--paginate <mode>', '分页模式（auto | manual）')
   .action(

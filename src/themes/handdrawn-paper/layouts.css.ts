@@ -114,6 +114,16 @@ export const layoutsCss = /* css */ `
   align-items: center;
 }
 
+.slide-section-num {
+  font-family: var(--hd-font-mono);
+  font-size: 104px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(17, 17, 17, 0.11);
+  margin-bottom: 12px;
+  letter-spacing: -0.04em;
+}
+
 .slide-section-rule {
   width: 72px;
   height: 7px;
@@ -183,11 +193,13 @@ export const layoutsCss = /* css */ `
 }
 
 .layout-two-cols .slide-body,
+.layout-cards .slide-body,
+.layout-steps .slide-body,
 .layout-media-split .slide-body,
 .layout-table .slide-body,
 .layout-diagram .slide-body,
 .layout-code-focus .slide-body {
-  max-width: 980px;
+  max-width: 1020px;
 }
 
 .slide-body p {
@@ -315,12 +327,14 @@ export const layoutsCss = /* css */ `
   line-height: 1.62;
 }
 
-/* Two Columns — Contrast Archetype */
+/* Two Columns — Contrast Archetype with Polarity Cues */
 .slide-two-cols {
   display: grid;
   grid-template-columns: 1fr 1px 1fr;
-  gap: 36px;
-  align-items: start;
+  gap: 34px;
+  align-items: stretch;
+  font-size: 18.5px;
+  line-height: 1.62;
 }
 
 .slide-col {
@@ -330,11 +344,22 @@ export const layoutsCss = /* css */ `
   background: var(--hd-paper);
 }
 
-.slide-col-left h3 {
+.slide-col.is-negative {
+  border-style: dashed;
+  border-color: var(--hd-muted);
+}
+
+.slide-col.is-positive {
+  border-width: 1.7px;
+}
+
+.slide-col-left h3,
+.slide-col.is-negative h3 {
   background: var(--hd-peach);
 }
 
-.slide-col-right h3 {
+.slide-col-right h3,
+.slide-col.is-positive h3 {
   background: var(--hd-green);
 }
 
@@ -375,7 +400,7 @@ export const layoutsCss = /* css */ `
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 16.5px;
+  font-size: 18px;
   border: 1.35px solid var(--hd-ink);
   border-radius: 10px;
   overflow: hidden;
@@ -495,6 +520,200 @@ export const layoutsCss = /* css */ `
 .layout-takeaway .slide-body ul > li::before {
   background: var(--hd-accent);
   border-color: var(--hd-accent);
+}
+
+/* TOC, Cards, Steps & Takeaway Bar (Handdrawn Paper) */
+.slide-toc-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 0.34fr 0.66fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.slide-toc-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.slide-toc-title {
+  margin: 0;
+  font-family: var(--hd-font-hand);
+  font-size: 38px;
+  font-weight: 600;
+  color: var(--hd-ink);
+}
+
+.slide-toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1.25px dashed var(--hd-faint);
+}
+
+.slide-toc-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 6px;
+  border-bottom: 1.25px dashed var(--hd-faint);
+  font-size: 20px;
+}
+
+.slide-toc-num {
+  font-family: var(--hd-font-mono);
+  font-size: 13px;
+  padding: 2px 8px;
+  background: var(--hd-blue);
+  border-radius: 6px;
+  color: var(--hd-ink);
+  flex-shrink: 0;
+}
+
+.slide-toc-text {
+  flex: 1;
+}
+
+.slide-toc-tag {
+  font-family: var(--hd-font-mono);
+  font-size: 12px;
+  padding: 2px 10px;
+  border: 1.2px solid var(--hd-ink);
+  border-radius: 999px;
+  background: var(--hd-green);
+  color: var(--hd-ink);
+}
+
+.slide-deck-cards {
+  gap: 14px;
+}
+
+.slide-cards-intro {
+  font-size: 18px;
+  color: var(--hd-muted);
+  text-align: center;
+}
+
+.slide-cards-grid {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.slide-cards-grid.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.slide-steps-grid {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.slide-steps-grid .slide-card {
+  flex: 1;
+  min-width: 0;
+}
+
+.slide-step-arrow {
+  display: flex;
+  align-items: center;
+  font-family: var(--hd-font-mono);
+  font-size: 20px;
+  color: var(--hd-muted);
+  flex-shrink: 0;
+}
+
+.slide-card {
+  padding: 18px 20px;
+  border: 1.25px solid var(--hd-ink);
+  border-radius: 12px 9px 14px 10px;
+  background: var(--hd-paper);
+  display: flex;
+  flex-direction: column;
+  font-size: 18px;
+  line-height: 1.58;
+}
+
+.slide-card.is-negative {
+  border-style: dashed;
+  border-color: var(--hd-muted);
+}
+
+.slide-card.is-featured,
+.slide-card.is-positive {
+  border-width: 1.7px;
+}
+
+.slide-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(17, 17, 17, 0.22);
+}
+
+.slide-card-num,
+.slide-card-step,
+.slide-card-badge {
+  align-self: flex-start;
+  font-family: var(--hd-font-mono);
+  font-size: 12px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: var(--hd-blue);
+  color: var(--hd-ink);
+}
+
+.slide-card.is-negative .slide-card-badge,
+.slide-card.is-negative .slide-card-num {
+  background: var(--hd-peach);
+}
+
+.slide-card.is-positive .slide-card-badge,
+.slide-card.is-featured .slide-card-badge,
+.slide-card.is-featured .slide-card-num {
+  background: var(--hd-green);
+}
+
+.slide-card-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  font-family: var(--hd-font-hand);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--hd-ink);
+}
+
+.slide-card-content p {
+  margin: 0 0 10px;
+}
+
+.slide-card-content li {
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+.slide-takeaway-bar {
+  margin-top: 16px;
+  padding: 10px 18px;
+  border-left: 3px solid var(--hd-ink);
+  background: rgba(217, 232, 246, 0.42);
+  border-radius: 0 8px 8px 0;
+  font-family: var(--hd-font-hand);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--hd-ink);
+  flex-shrink: 0;
+}
+
+.slide-takeaway-bar p {
+  margin: 0;
 }
 
 /* 3:4 Portrait Aspect Ratio Adaptation */

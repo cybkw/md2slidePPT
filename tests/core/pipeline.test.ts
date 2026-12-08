@@ -182,6 +182,7 @@ flowchart LR
       'editorial-light',
       'handdrawn-paper',
       'handdrawn-eink',
+      'aurora-dark',
     ]);
 
     const eink = await buildHtml('# 墨水屏测试\n\n## 正文\n\n电纸书手绘测试', {
@@ -191,8 +192,75 @@ flowchart LR
     expect(eink.html).toContain('data-theme="handdrawn-eink"');
     expect(eink.html).toContain('eink-mode-pill');
 
+    const aurora = await buildHtml('# 深空极光测试\n\n## 正文\n\n深空极光风验证', {
+      theme: 'aurora-dark',
+      assets: { playerScript: '/*p*/', playerCss: '/*c*/' },
+    });
+    expect(aurora.html).toContain('data-theme="aurora-dark"');
+    expect(aurora.html).toContain('au-chrome-ring');
+
     const empty = await compileMarkdown('   \n---\n  ');
     expect(empty.slides).toHaveLength(0);
+  });
+
+  it('supports toc, steps, cards, takeaway bar, column polarity, section numeral and numeric nowrap', async () => {
+    const md = `# 封面
+
+## 本课目录
+
+- 01 需求采访 [LIVE 01]
+- 02 架构分层 [LIVE 02]
+
+# 01 破题与方法
+
+## 四步流程
+
+### STEP 01 初始化
+
+建目录存档
+
+### STEP 02 定规则
+
+写清约束
+
+### STEP 03 出样稿
+
+跑通一页
+
+> 先跑通最小可用，再逐步加规则。
+
+<!-- layout: two-cols -->
+## 方案对比
+
+### 传统误区
+
+- 返工 19 轮花掉 6000 积分
+
+<!-- col -->
+
+### 推荐方案
+
+- 仅需 4 轮节省 49 倍成本
+
+> 规则写死才能稳稳交卷。
+`;
+
+    const deck = await compileMarkdown(md, { theme: 'aurora-dark' });
+    expect(deck.slides.map((s) => s.layout)).toEqual([
+      'cover',
+      'toc',
+      'section',
+      'steps',
+      'two-cols',
+    ]);
+    expect(deck.slides[1].bodyHtml).toContain('slide-toc-tag');
+    expect(deck.slides[2].bodyHtml).toContain('slide-section-num');
+    expect(deck.slides[3].bodyHtml).toContain('slide-step-arrow');
+    expect(deck.slides[3].bodyHtml).toContain('slide-takeaway-bar');
+    expect(deck.slides[4].bodyHtml).toContain('is-negative');
+    expect(deck.slides[4].bodyHtml).toContain('is-positive');
+    expect(deck.slides[4].bodyHtml).toContain('<span class="md2-nowrap">49 倍</span>');
+    expect(deck.slides[4].bodyHtml).toContain('<span class="md2-nowrap">6000 积分</span>');
   });
 
   it('deduplicates cover subtitle when frontmatter subtitle matches first body paragraph', async () => {

@@ -15,13 +15,15 @@
 ## 二、流程 A：日常改字与快速重出片
 
 ### 1. 文稿写作约束（防止排版变形）
-- **自然分页**：`#` 自动起封面或章节页，`##` 自动起正文页；需强制分页时用 `---`。
-- **封面副标题防重复**：若 Frontmatter 已写 `subtitle:`，正文 `#` 下方无需再重复同一句（引擎已做完全一致去重，但差异化文案仍会显示为附加段落）。
-- **标题长度控制**：正文页标题建议 6–18 个汉字，避免双栏小标题 `###` 尾字单独折行。
-- **双栏与示意图指令**：
-  - 双栏对比：在标题上方或页内写 `<!-- layout: two-cols -->`，栏间用 `<!-- col -->` 分隔；每栏建议 3–4 条精炼要点，防止撑破底栏。
-  - 居中示意图页：写 `<!-- layout: diagram -->` 后放 1 张图片与 1 句精炼说明，图下不额外加「FIG 01 / 图 1」附注文字。
+- **自然分页**：`#` 自动起封面或章节页（非首页 `#` 自动展示超大水印章节序号），`##` 自动起正文页；需强制分页时用 `---`。
+- **高频教学版式速查**：
+  - 目录页：`## 本课目录` + 列表项（支持 `01 标题 [右侧胶囊标签]`）自动走 `toc`。
+  - 横向步进流程 / 三列卡片：页内写 3–4 个 `### 01 ...`（或 `### STEP 01 ...`）自动走 `steps` / `cards`，标题末尾可用 `[标签]` 添加胶囊徽章。
+  - 双栏正反对比：`<!-- layout: two-cols -->` + `<!-- col -->`；标题含「避坑/误区/传统/反例」或「推荐/正解/工作流」时自动套用强弱对比视觉（墨水屏自动切虚线灰框 vs 加粗黑框+反白胶囊）。
+  - 底部结论锚点条：多块正文页尾放一段 `> 一句话总结`，自动固定在页底成为结论锚点条。
+  - 居中示意图页：写 `<!-- layout: diagram -->` 后放 1 张图片与 1 句说明，图下不额外加「FIG 01 / 图 1」附注。
   - 演讲者备注：写 `<!-- note: 备注内容 -->`，演示时按 `N` 键开关查看。
+- **字号与防拆行护栏**：常规正文 `>= 20px`，双栏/卡片/表格 `>= 18px`；数字与中文单位（如 `49 倍`、`6000 积分`）由渲染器自动锁定同行不拆分。
 
 ### 2. 一键重出片与最小验证
 ```bash
@@ -31,6 +33,10 @@ node dist/cli/index.js ./your-deck.md -o ./examples/out/your-deck.html --theme e
 # 仅换风格（零改文稿）
 node dist/cli/index.js ./your-deck.md -o ./examples/out/your-deck-handdrawn.html --theme handdrawn-paper
 node dist/cli/index.js ./your-deck.md -o ./examples/out/your-deck-eink.html --theme handdrawn-eink
+node dist/cli/index.js ./your-deck.md -o ./examples/out/your-deck-aurora.html --theme aurora-dark
+
+# 自动化三关验收（测溢屏、底栏碰撞、裂图、>= 18px 字号底线 + 批量截屏）
+npm run check -- ./examples/out/your-deck.html --screenshots .tmp/check/your-deck
 
 # 仅换画幅比例（16:9 / 4:3 / 3:4）
 node dist/cli/index.js ./your-deck.md -o ./examples/out/your-deck-portrait.html --ratio 3:4

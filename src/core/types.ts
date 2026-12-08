@@ -13,9 +13,12 @@ export const CANVAS_SIZES: Record<AspectRatio, CanvasSize> = {
 
 export type SlideLayout =
   | 'cover'
+  | 'toc'
   | 'section'
   | 'content'
   | 'two-cols'
+  | 'cards'
+  | 'steps'
   | 'media-split'
   | 'quote'
   | 'code-focus'
@@ -25,9 +28,12 @@ export type SlideLayout =
 
 export const VALID_LAYOUTS: ReadonlySet<SlideLayout> = new Set<SlideLayout>([
   'cover',
+  'toc',
   'section',
   'content',
   'two-cols',
+  'cards',
+  'steps',
   'media-split',
   'quote',
   'code-focus',

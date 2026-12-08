@@ -137,6 +137,16 @@ export const layoutsCss = /* css */ `
   align-items: center;
 }
 
+.slide-section-num {
+  font-family: var(--eink-font-mono);
+  font-size: 112px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(23, 23, 22, 0.14);
+  margin-bottom: 14px;
+  letter-spacing: -0.04em;
+}
+
 .slide-section-rule {
   width: 76px;
   height: 5px;
@@ -208,11 +218,13 @@ export const layoutsCss = /* css */ `
 }
 
 .layout-two-cols .slide-body,
+.layout-cards .slide-body,
+.layout-steps .slide-body,
 .layout-media-split .slide-body,
 .layout-table .slide-body,
 .layout-diagram .slide-body,
 .layout-code-focus .slide-body {
-  max-width: 1040px;
+  max-width: 1060px;
 }
 
 .slide-body p {
@@ -339,26 +351,49 @@ export const layoutsCss = /* css */ `
   line-height: 1.62;
 }
 
-/* Two Columns */
+/* Two Columns — Strong Monochrome Contrast (Dashed Negative vs Bold/Inverted Positive) */
 .slide-two-cols {
   display: grid;
   grid-template-columns: 1fr 1px 1fr;
   gap: 32px;
   align-items: stretch;
-  font-size: 17.5px;
+  font-size: 18px;
   line-height: 1.58;
 }
 
 .slide-col {
-  padding: 15px 20px;
-  border: 1.3px solid var(--eink-ink);
+  padding: 16px 20px;
+  border: 1.35px solid var(--eink-ink);
   border-radius: 10px 8px 12px 9px;
-  background: rgba(234, 235, 228, 0.7);
+  background: rgba(234, 235, 228, 0.72);
+}
+
+.slide-col.is-negative {
+  border-style: dashed;
+  border-color: var(--eink-faint);
+  background: rgba(224, 226, 217, 0.42);
+}
+
+.slide-col.is-positive {
+  border-width: 2px;
+  border-color: var(--eink-ink);
 }
 
 .slide-col h3 {
-  font-size: 18px;
-  margin-bottom: 11px;
+  font-size: 18.5px;
+  margin-bottom: 12px;
+}
+
+.slide-col.is-negative h3 {
+  background: var(--eink-surface);
+  border-style: dashed;
+  color: var(--eink-muted);
+}
+
+.slide-col.is-positive h3 {
+  background: var(--eink-ink);
+  color: var(--eink-paper);
+  border-color: var(--eink-ink);
 }
 
 .slide-col li {
@@ -367,6 +402,16 @@ export const layoutsCss = /* css */ `
 
 .slide-col ul > li::before {
   top: 10px;
+}
+
+.slide-col.is-negative ul > li::before {
+  background: transparent;
+  border-color: var(--eink-faint);
+}
+
+.slide-col.is-positive ul > li::before {
+  background: var(--eink-ink);
+  border-color: var(--eink-ink);
 }
 
 .slide-col-divider {
@@ -407,10 +452,10 @@ export const layoutsCss = /* css */ `
 }
 
 .layout-diagram .slide-body > p {
-  max-width: 860px;
+  max-width: 880px;
   margin: 0;
   color: var(--eink-muted);
-  font-size: 17.5px;
+  font-size: 18px;
 }
 
 .layout-diagram .slide-body img {
@@ -422,13 +467,13 @@ export const layoutsCss = /* css */ `
   mix-blend-mode: multiply;
 }
 
-/* Monochrome Handdrawn Matrix Table */
+/* Monochrome Handdrawn Matrix Table (enforce >= 18px floor) */
 .slide-body table {
   width: 100%;
   margin-bottom: 18px;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.5;
   border: 1.4px solid var(--eink-ink);
   border-radius: 8px;
@@ -553,6 +598,199 @@ export const layoutsCss = /* css */ `
 .layout-takeaway .slide-body ul > li::before {
   background: var(--eink-ink);
   border-color: var(--eink-ink);
+}
+
+/* TOC, Cards, Steps & Takeaway Bar (E-Ink Monochrome) */
+.slide-toc-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 0.34fr 0.66fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.slide-toc-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.slide-toc-title {
+  margin: 0;
+  font-family: var(--eink-font-hand);
+  font-size: 40px;
+  font-weight: 600;
+  color: var(--eink-ink);
+}
+
+.slide-toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1.25px solid var(--eink-rule);
+}
+
+.slide-toc-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 4px;
+  border-bottom: 1px dashed var(--eink-rule);
+  font-size: 20px;
+}
+
+.slide-toc-num {
+  font-family: var(--eink-font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--eink-ink);
+  flex-shrink: 0;
+}
+
+.slide-toc-text {
+  flex: 1;
+}
+
+.slide-toc-tag {
+  font-family: var(--eink-font-mono);
+  font-size: 12px;
+  padding: 2px 10px;
+  border: 1.2px solid var(--eink-ink);
+  border-radius: 999px;
+  background: var(--eink-ink);
+  color: var(--eink-paper);
+}
+
+.slide-deck-cards {
+  gap: 14px;
+}
+
+.slide-cards-intro {
+  font-size: 18px;
+  color: var(--eink-muted);
+  text-align: center;
+}
+
+.slide-cards-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.slide-cards-grid.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.slide-steps-grid {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.slide-steps-grid .slide-card {
+  flex: 1;
+  min-width: 0;
+}
+
+.slide-step-arrow {
+  display: flex;
+  align-items: center;
+  font-family: var(--eink-font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--eink-ink);
+  flex-shrink: 0;
+}
+
+.slide-card {
+  padding: 16px 18px;
+  border: 1.3px solid var(--eink-ink);
+  border-radius: 10px 8px 12px 9px;
+  background: var(--eink-paper);
+  display: flex;
+  flex-direction: column;
+  font-size: 18px;
+  line-height: 1.56;
+}
+
+.slide-card.is-negative {
+  border-style: dashed;
+  border-color: var(--eink-faint);
+  background: rgba(224, 226, 217, 0.45);
+}
+
+.slide-card.is-featured,
+.slide-card.is-positive {
+  border-width: 2px;
+}
+
+.slide-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--eink-rule);
+}
+
+.slide-card-num,
+.slide-card-step,
+.slide-card-badge {
+  align-self: flex-start;
+  font-family: var(--eink-font-mono);
+  font-size: 12px;
+  padding: 2px 9px;
+  border: 1px solid var(--eink-ink);
+  border-radius: 4px;
+  background: var(--eink-mark);
+  color: var(--eink-ink);
+}
+
+.slide-card.is-featured .slide-card-badge,
+.slide-card.is-featured .slide-card-num,
+.slide-card.is-positive .slide-card-badge,
+.slide-card.is-positive .slide-card-num {
+  background: var(--eink-ink);
+  color: var(--eink-paper);
+}
+
+.slide-card-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  font-family: var(--eink-font-hand);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--eink-ink);
+}
+
+.slide-card-content p {
+  margin: 0 0 10px;
+}
+
+.slide-card-content li {
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+/* Bottom Anchor Takeaway Bar (E-Ink Annotation Strip) */
+.slide-takeaway-bar {
+  margin-top: 16px;
+  padding: 10px 18px;
+  border-left: 3.5px solid var(--eink-ink);
+  background: var(--eink-surface);
+  font-family: var(--eink-font-hand);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--eink-ink);
+  flex-shrink: 0;
+}
+
+.slide-takeaway-bar p {
+  margin: 0;
 }
 
 /* 3:4 Portrait Adaptation */

@@ -5,6 +5,10 @@
   box-sizing: border-box;
 }
 
+.md2-nowrap {
+  white-space: nowrap;
+}
+
 html,
 body {
   margin: 0;

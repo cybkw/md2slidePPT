@@ -1,21 +1,47 @@
 {
   "name": "md2slide",
   "version": "0.1.0",
-  "description": "Convert standard Markdown into restrained editorial or handdrawn single-file HTML slides.",
+  "description": "Convert standard Markdown into restrained editorial, handdrawn, e-ink, or aurora-dark single-file offline HTML slides.",
   "type": "module",
   "license": "MIT",
-  "bin": {
-    "md2slide": "./dist/cli/index.js"
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cybkw/md2slidePPT.git"
   },
+  "homepage": "https://github.com/cybkw/md2slidePPT#readme",
+  "keywords": [
+    "markdown",
+    "slides",
+    "ppt",
+    "html-presentation",
+    "agent-skill",
+    "handdrawn",
+    "eink"
+  ],
+  "bin": {
+    "md2slide": "./dist/cli/index.js",
+    "md2slide-check": "./scripts/check-slides.mjs"
+  },
+  "files": [
+    "dist",
+    "src/player/runtime.css",
+    "scripts/check-slides.mjs",
+    "skills",
+    "README.md",
+    "NOTICE.md",
+    "LICENSE"
+  ],
   "main": "./dist/core/index.js",
   "types": "./dist/core/index.d.ts",
   "scripts": {
+    "prepare": "npm run build",
     "build": "tsup",
     "dev:cli": "tsx src/cli/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "demo": "npm run build && node dist/cli/index.js examples/demo.md -o examples/out/demo-editorial.html --theme editorial-light && node dist/cli/index.js examples/demo.md -o examples/out/demo-handdrawn.html --theme handdrawn-paper"
+    "check": "node scripts/check-slides.mjs",
+    "demo": "npm run build && node dist/cli/index.js examples/demo.md -o examples/out/demo-editorial.html --theme editorial-light && node dist/cli/index.js examples/demo.md -o examples/out/demo-handdrawn.html --theme handdrawn-paper && node dist/cli/index.js examples/demo.md -o examples/out/demo-eink.html --theme handdrawn-eink && node dist/cli/index.js examples/demo.md -o examples/out/demo-aurora.html --theme aurora-dark"
   },
   "engines": {
     "node": ">=20.0.0"
