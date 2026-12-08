@@ -1,0 +1,46 @@
+{
+  "name": "md2slide",
+  "version": "0.1.0",
+  "description": "Convert standard Markdown into restrained editorial or handdrawn single-file HTML slides.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "md2slide": "./dist/cli/index.js"
+  },
+  "main": "./dist/core/index.js",
+  "types": "./dist/core/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "dev:cli": "tsx src/cli/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "demo": "npm run build && node dist/cli/index.js examples/demo.md -o examples/out/demo-editorial.html --theme editorial-light && node dist/cli/index.js examples/demo.md -o examples/out/demo-handdrawn.html --theme handdrawn-paper"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "cac": "^6.7.14",
+    "js-yaml": "^4.1.0",
+    "katex": "^0.16.21",
+    "mermaid": "^11.4.1",
+    "rehype-stringify": "^10.0.1",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.1",
+    "shiki": "^3.2.1",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/katex": "^0.16.7",
+    "@types/node": "^22.13.10",
+    "tsup": "^8.4.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

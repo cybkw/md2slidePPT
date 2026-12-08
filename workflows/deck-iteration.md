@@ -1,0 +1,66 @@
+# md2slide 日常改字与风格切换工作流
+
+本文件沉淀本项目面向「高频改字 + 偶尔换风格」的可复用约束与执行标准，供日常迭代与 AI 协作直接套用。
+
+---
+
+## 一、核心解耦原则（内容与视觉彻底分离）
+
+1. **改字只动 Markdown**：日常增删文案、调页序、补演讲者备注只编辑 `.md` 原稿，不在正文里内联 `<style>`、硬编码颜色或像素尺寸。
+2. **换风格只切 Theme Pack**：视觉调整统一通过 `--theme <id>` 或 Frontmatter `theme:` 切换主题包，不把特定主题的排版判断硬编码进 `src/core/`。
+3. **普通 Markdown 保持可读**：布局覆盖与备注只使用标准 HTML 注释（`<!-- layout: ... -->`、`<!-- col -->`、`<!-- note: ... -->`），确保源文件放回笔记软件仍干净可读。
+
+---
+
+## 二、流程 A：日常改字与快速重出片
+
+### 1. 文稿写作约束（防止排版变形）
+- **自然分页**：`#` 自动起封面或章节页，`##` 自动起正文页；需强制分页时用 `---`。
+- **封面副标题防重复**：若 Frontmatter 已写 `subtitle:`，正文 `#` 下方无需再重复同一句（引擎已做完全一致去重，但差异化文案仍会显示为附加段落）。
+- **标题长度控制**：正文页标题建议 6–18 个汉字，避免双栏小标题 `###` 尾字单独折行。
+- **双栏与示意图指令**：
+  - 双栏对比：在标题上方或页内写 `<!-- layout: two-cols -->`，栏间用 `<!-- col -->` 分隔；每栏建议 3–4 条精炼要点，防止撑破底栏。
+  - 居中示意图页：写 `<!-- layout: diagram -->` 后放 1 张图片与 1 句精炼说明，图下不额外加「FIG 01 / 图 1」附注文字。
+  - 演讲者备注：写 `<!-- note: 备注内容 -->`，演示时按 `N` 键开关查看。
+
+### 2. 一键重出片与最小验证
+```bash
+# 仅修改 .md 文稿时无需重编译 TS，直接出片
+node dist/cli/index.js ./your-deck.md -o ./examples/out/your-deck.html --theme editorial-light
+
+# 仅换风格（零改文稿）
+node dist/cli/index.js ./your-deck.md -o ./examples/out/your-deck-handdrawn.html --theme handdrawn-paper
+node dist/cli/index.js ./your-deck.md -o ./examples/out/your-deck-eink.html --theme handdrawn-eink
+
+# 仅换画幅比例（16:9 / 4:3 / 3:4）
+node dist/cli/index.js ./your-deck.md -o ./examples/out/your-deck-portrait.html --ratio 3:4
+```
+- **验收要点**：打开生成 HTML 快速翻阅改动页，核对三项——标题无孤立尾字折行、双栏/表格未触碰页脚线、图片与代码块无横向/纵向多余滚动条。
+
+---
+
+## 三、流程 B：换风格与接入新 Theme Pack
+
+当需要引入新的外部 Skill 或视觉规范作为主题时，按以下 5 步执行：
+
+1. **新建独立主题目录**：`src/themes/<theme-id>/`，拆分 `tokens.css.ts`（色板、字体栈、留白变量）、`layouts.css.ts`（各语义版式与 `3:4` 竖屏适配）、`index.ts`（导出符合 `ThemePack` 契约的对象）。
+2. **锁定页壳与视觉层级**：通过 `renderChrome()` 统一页码位置、角标与眉/底栏；非封面正文页锁死同一标题光学字号，克制色彩数量，以留白和字阶引导视线。
+3. **联动代码与图表风格**：
+   - 在 `shikiTheme` 绑定与底色协调的代码高亮主题（浅色纸底避免突兀深黑代码块；墨水屏类主题可对 `pre.shiki` 施加去饱和处理）。
+   - 在 `mermaidConfig` 同步色板与笔触模式（几何风用 `look: 'classic'`，手绘风用 `look: 'handDrawn'`），且必须保留 `flowchart: { htmlLabels: false, padding: 18 }`。
+4. **注册与补测**：
+   - 在 `src/themes/registry.ts` 注册新主题，同步更新 `src/cli/index.ts` 帮助文案、`AGENTS.md` 与 `README.md`；
+   - 若视觉体系改编自开源项目或外部 Skill，在 `NOTICE.md` 与主题 `source` 字段补齐来源署名；
+   - 在 `tests/core/pipeline.test.ts` 补充主题注册与特征渲染断言。
+5. **真机浏览器截图验收（必做门禁）**：
+   - 运行 `npm run typecheck && npm run build && npm test`；
+   - 使用本机 Edge/Chrome headless 截取封面、双栏、图文/示意图、Mermaid、代码+公式、表格等关键页（截图放 `.tmp/verify/`）并亲自目视检查通过后才算完成。
+
+---
+
+## 四、已踩过的视觉与渲染雷区（禁止回退）
+
+- **Mermaid 中文节点裁切**：`src/player/runtime.ts` 必须在 `mermaid.run()` 前临时恢复舞台 `scale(1)` 并设 `htmlLabels: false`，渲染完成后再恢复缩放。
+- **KaTeX 块级公式多余滚动条**：`.slide-math-block` 必须同时设置 `overflow-x: auto; overflow-y: hidden;` 并压缩 `.katex-display` 上下边距。
+- **手绘插图融合失效**：在浅灰/暖纸底色上使用 `mix-blend-mode: multiply` 融合手绘插图时，**不要**在同一 `<img>` 上叠加 CSS `filter`（`filter` 会创建独立层叠上下文导致 `multiply` 失效，重新露出矩形白底边）。
+- **CSS 加载一致性**：主题样式统一使用 `*.css.ts` 导出字符串，避免 `tsup`、`tsx`、`vitest` 之间因 `.css` 加载器差异出错。

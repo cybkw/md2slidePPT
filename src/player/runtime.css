@@ -1,0 +1,229 @@
+/* Minimal player viewport & HUD styles (theme-agnostic shell) */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--viewport-bg, #1c1b19);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.md2slide-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#md2slide-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--canvas-width, 1280px);
+  height: var(--canvas-height, 720px);
+  transform-origin: center center;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.md2slide-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  overflow: hidden;
+}
+
+.md2slide-slide.is-active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Used momentarily while Mermaid measures hidden slide SVG boxes */
+.md2slide-slide.is-measuring {
+  display: flex !important;
+  flex-direction: column;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Top thin progress bar */
+.md2slide-progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(128, 128, 128, 0.16);
+  z-index: 40;
+  pointer-events: none;
+}
+
+#md2slide-progress-bar {
+  height: 100%;
+  width: 0;
+  background: var(--progress-color, #9e3b2e);
+  transition: width 220ms ease;
+}
+
+/* Floating subtle HUD controls */
+#md2slide-hud {
+  position: fixed;
+  right: 20px;
+  bottom: 18px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(24, 24, 22, 0.78);
+  color: #f4f2ec;
+  font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+#md2slide-hud.is-visible,
+#md2slide-hud:hover,
+#md2slide-hud:focus-within {
+  opacity: 1;
+}
+
+#md2slide-hud button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font: inherit;
+  transition: background 140ms ease, opacity 140ms ease;
+}
+
+#md2slide-hud button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+#md2slide-hud button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+#md2slide-hud button.is-active {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+#md2slide-hud button.has-notes::after {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: #e59866;
+  vertical-align: middle;
+}
+
+#md2slide-counter {
+  padding: 0 6px;
+  opacity: 0.85;
+  user-select: none;
+}
+
+/* Speaker notes drawer */
+#md2slide-notes-drawer {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%) translateY(16px);
+  width: min(760px, calc(100vw - 40px));
+  max-height: 28vh;
+  overflow-y: auto;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: rgba(24, 24, 22, 0.92);
+  color: #f4f2ec;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+  z-index: 45;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+#md2slide-notes-drawer.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.md2slide-notes-label {
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b5b0a4;
+  margin-bottom: 8px;
+}
+
+#md2slide-notes-body {
+  margin: 0;
+  font: 400 14px/1.65 system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  white-space: pre-wrap;
+}
+
+#md2slide-notes-body.is-empty {
+  color: #9b968c;
+  font-style: italic;
+}
+
+/* Print readiness hook for v0.2 PDF export */
+@media print {
+  html,
+  body {
+    background: transparent !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  .md2slide-viewport {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #md2slide-stage {
+    position: static !important;
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .md2slide-slide {
+    position: relative !important;
+    display: flex !important;
+    width: var(--canvas-width, 1280px) !important;
+    height: var(--canvas-height, 720px) !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  #md2slide-hud,
+  .md2slide-progress,
+  #md2slide-notes-drawer {
+    display: none !important;
+  }
+}

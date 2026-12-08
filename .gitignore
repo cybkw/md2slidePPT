@@ -1,0 +1,27 @@
+/.agents-go/
+/.agents/hooks.json
+/.codex/hooks.json
+/.agents/skills/project-resume/
+/.claude/settings.local.json
+/.claude/skills/project-resume/
+
+# Dependencies & Build
+node_modules/
+dist/
+coverage/
+examples/out/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Secrets & Local Env
+.env
+.env.*
+!.env.example
+
+# AI Working Artifacts
+.tmp/
